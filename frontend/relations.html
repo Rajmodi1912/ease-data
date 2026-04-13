@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Relations Intelligence</title>
+    <link rel="stylesheet" href="css/ease-design-system.css">
+</head>
+
+<body style="display:flex;flex-direction:column;min-height:100vh;overflow-y:auto;">
+
+    <header class="header">
+        <a class="brand" href="index.html">
+            <div class="brand-icon">📊</div>
+            Ease Data
+        </a>
+        <div style="margin-left:12px; font-size:13px; color:var(--text-faint);">/ Relations Intelligence</div>
+        <div class="header-spacer"></div>
+        <button class="btn-ghost" onclick="goBack()">← Back</button>
+    </header>
+
+    <div class="main" style="padding: 24px 28px; overflow-y: auto; flex: 1;">
+
+        <!-- SUMMARY CARDS -->
+        <div class="stat-grid" id="relStats"></div>
+
+        <div class="data-card" style="margin-bottom:16px;">
+            <div class="card-header">
+
+                <!-- TITLE -->
+                <div class="card-title" id="fileNameHeader">
+                    Loading file...
+                </div>
+
+                <!-- RIGHT CONTROLS -->
+                <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+
+                    <!-- SEARCH -->
+                    <input id="relSearch" type="text" placeholder="Search value..."
+                        style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; width:200px;"
+                        oninput="searchRelations()">
+
+                    <!-- FILTER -->
+                    <select id="relSort" onchange="applySort()"
+                        style="padding:8px 10px; border-radius:8px; border:1px solid var(--border);">
+                        <option value="most">Most duplicates</option>
+                        <option value="least">Least duplicates</option>
+                        <option value="az">Alphabetical (A–Z)</option>
+                        <option value="za">Alphabetical (Z–A)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- DUPLICATE TABLE -->
+        <div class="data-card" style="margin-top:20px;">
+            <div class="card-header">
+                <div class="card-title">
+                    <div class="card-title-icon">📊</div>
+                    Relation Results
+                </div>
+            </div>
+
+            <div style="padding:20px;">
+                <div style="margin-bottom:12px;">
+                    <button class="btn-primary" onclick="showPhones()">Phones</button>
+                    <button class="btn-primary" onclick="showEmails()">Emails</button>
+                    <button class="btn-primary" onclick="showMerged()">Merged</button>
+                </div>
+
+                <div id="tableBox" style="max-height:70vh; overflow:auto;"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+
+    <script>
+        let baseData = {};
+        let currentMode = "phones";
+        const urlParams = new URLSearchParams(window.location.search);
+        const fileId = urlParams.get("file");
+
+        let relationData = null;
+
+        // FIX: relations.html previously had NO auth guard at all.
+        // Any unauthenticated user who knew the URL could open this page
+        // and it would attempt to fetch data with no token.
+        // requireAuth() now verifies the token and redirects to login.html
+        // if invalid. onAuthReady() is called by auth.js once verified.
+        function onAuthReady() {
+            if (!fileId) {
+                document.getElementById("fileNameHeader").innerText = "No file selected";
+                document.getElementById("tableBox").innerHTML =
+                    "<div class='empty-state'><h4>No file ID in URL. Go back and open a file.</h4></div>";
+                return;
+            }
+            load();
+            loadFileName();
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            requireAuth("user");
+        });
+
+        /* ================= LOAD RELATIONS ================= */
+        async function load() {
+            try {
+                const res = await fetch(
+                    `${backend}/relations/${fileId}`,
+                    { headers: authHeaders() }
+                );
+
+                // FIX: previously if the server returned a non-OK status
+                // (e.g. 401, 404, 500), res.json() would still be called
+                // and the bad response body would silently corrupt relationData.
+                if (res.status === 401) { authClear(); window.location.href = "login.html"; return; }
+                if (!res.ok) throw new Error(`Server returned ${res.status}`);
+
+                relationData = await res.json();
+
+                renderStats();
+                showPhones(); // default view after load
+
+            } catch (err) {
+                console.error("Relations load failed:", err);
+                document.getElementById("tableBox").innerHTML =
+                    `<div class='empty-state'><h4>Failed to load relations: ${err.message}</h4></div>`;
+            }
+        }
+
+        /* ================= LOAD FILE NAME ================= */
+        async function loadFileName() {
+            try {
+                const res = await fetch(
+                    `${backend}/files`,
+                    { headers: authHeaders() }
+                );
+
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                const files = await res.json();
+                const file = files.find(f => String(f.id) === String(fileId));
+
+                document.getElementById("fileNameHeader").innerText =
+                    file ? file.filename : "File";
+
+            } catch (err) {
+                console.error("Filename load failed:", err);
+            }
+        }
+
+        /* ================= UI ================= */
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function renderStats() {
+            if (!relationData) return;
+
+            const s = relationData.summary;
+
+            document.getElementById("relStats").innerHTML = `
+        <div class="stat-card blue">
+            <div class="stat-label">Total Rows</div>
+            <div class="stat-value">${s.total_rows}</div>
+        </div>
+
+        <div class="stat-card green">
+            <div class="stat-label">Duplicate Phones</div>
+            <div class="stat-value">${s.duplicate_phones}</div>
+        </div>
+
+        <div class="stat-card amber">
+            <div class="stat-label">Duplicate Emails</div>
+            <div class="stat-value">${s.duplicate_emails}</div>
+        </div>
+
+        <div class="stat-card purple">
+            <div class="stat-label">Merged Duplicates</div>
+            <div class="stat-value">${s.merged_duplicates}</div>
+        </div>
+    `;
+        }
+
+        /* ================= TABLE ================= */
+
+        function renderGroupedDuplicates(dupes) {
+            const box = document.getElementById("tableBox");
+
+            if (!dupes || Object.keys(dupes).length === 0) {
+                box.innerHTML = "<div class='empty-state'><h4>No duplicates found</h4></div>";
+                return;
+            }
+
+            let html = "";
+
+            Object.entries(dupes).forEach(([value, rows], index) => {
+                html += `
+        <div class="data-card" style="margin-bottom:10px;">
+            <div class="card-header" style="cursor:pointer;"
+                 onclick="toggleGroup('grp${index}')">
+
+                <div class="card-title">
+                    <div class="card-title-icon">🔁</div>
+                    ${value}
+                </div>
+
+                <div style="margin-left:auto;font-size:12px;color:var(--ink-soft);">
+                    ${rows.length} records
+                </div>
+            </div>
+
+            <div id="grp${index}" style="display:none;padding:12px;">
+                ${buildTable(rows)}
+            </div>
+        </div>`;
+            });
+
+            box.innerHTML = html;
+        }
+
+        function buildTable(rows) {
+            let html = "<div class='table-wrapper'><table class='files-table'><tr>";
+            const cols = Object.keys(rows[0].data);
+
+            cols.forEach(c => html += `<th>${c}</th>`);
+            html += "</tr>";
+
+            rows.forEach(r => {
+                html += "<tr>";
+                cols.forEach(c => {
+                    html += `<td>${r.data[c] ?? ""}</td>`;
+                });
+                html += "</tr>";
+            });
+
+            html += "</table></div>";
+            return html;
+        }
+
+        function toggleGroup(id) {
+            const el = document.getElementById(id);
+            el.style.display = el.style.display === "none" ? "block" : "none";
+        }
+
+        /* ================= MODE BUTTONS ================= */
+
+        function showPhones() {
+            currentMode = "phones";
+            baseData = relationData.phone_duplicates || {};
+            console.log("Phone baseData:", baseData);
+            applySort();
+        }
+
+        function showEmails() {
+            currentMode = "emails";
+            baseData = relationData.email_duplicates || {};
+            applySort();
+        }
+
+        function showMerged() {
+            currentMode = "merged";
+            baseData = relationData.merged_duplicates_data || {};
+            applySort();
+        }
+
+        /* ================= SORT ================= */
+
+        function applySort() {
+            if (!baseData) return;
+
+            const mode = document.getElementById("relSort").value;
+
+            let entries = Object.entries(baseData);
+
+            if (mode === "most") {
+                entries.sort((a, b) => b[1].length - a[1].length);
+            }
+
+            if (mode === "least") {
+                entries.sort((a, b) => a[1].length - b[1].length);
+            }
+
+            if (mode === "az") {
+                entries.sort((a, b) => a[0].localeCompare(b[0]));
+            }
+
+            if (mode === "za") {
+                entries.sort((a, b) => b[0].localeCompare(a[0]));
+            }
+
+            renderGroupedDuplicatesFromArray(entries);
+        }
+
+        function renderGroupedDuplicatesFromArray(entries) {
+            const box = document.getElementById("tableBox");
+
+            if (!entries || entries.length === 0) {
+                box.innerHTML = "<div class='empty-state'><h4>No duplicates found</h4></div>";
+                return;
+            }
+
+            let html = "";
+
+            entries.forEach(([value, rows], index) => {
+                html += `
+        <div class="data-card" style="margin-bottom:10px;">
+            <div class="card-header" style="cursor:pointer;"
+                 onclick="toggleGroup('grp${index}')">
+                <div class="card-title">
+                    <div class="card-title-icon">🔁</div>
+                    ${value}
+                </div>
+                <div style="margin-left:auto;font-size:12px;color:var(--ink-soft);">
+                    ${rows.length} records
+                </div>
+            </div>
+            <div id="grp${index}" style="display:none;padding:12px;">
+                ${buildTable(rows)}
+            </div>
+        </div>`;
+            });
+
+            box.innerHTML = html;
+        }
+
+
+        function sortDuplicates(obj) {
+            const mode = document.getElementById("relSort").value;
+            let entries = Object.entries(obj || {});
+
+            if (mode === "most")
+                entries.sort((a, b) => b[1].length - a[1].length);
+
+            if (mode === "least")
+                entries.sort((a, b) => a[1].length - b[1].length);
+
+            if (mode === "az")
+                entries.sort((a, b) => a[0].localeCompare(b[0]));
+
+            if (mode === "za")
+                entries.sort((a, b) => b[0].localeCompare(a[0]));
+
+            return Object.fromEntries(entries);
+        }
+
+        /* ================= SEARCH ================= */
+
+        function searchRelations() {
+            if (!relationData) return;
+
+            const term = document.getElementById("relSearch").value.toLowerCase();
+
+            let source = {};
+
+            if (currentMode === "phones") source = relationData.phone_duplicates || {};
+            if (currentMode === "emails") source = relationData.email_duplicates || {};
+            if (currentMode === "merged") source = relationData.merged_duplicates_data || {};
+
+            const filtered = {};
+
+            Object.entries(source).forEach(([k, v]) => {
+                if (k.toLowerCase().includes(term)) {
+                    filtered[k] = v;
+                }
+            });
+
+            baseData = filtered;
+            applySort();
+        }
+
+        /* ================= START ================= */
+        // FIX: load() and loadFileName() are now called from onAuthReady()
+        // which is triggered by requireAuth() after the token is verified.
+        // Calling them here directly (before auth check) meant unauthenticated
+        // users could trigger data fetches, and the token might not be ready yet.
+    </script>
+
+
+</body>
+
+</html>

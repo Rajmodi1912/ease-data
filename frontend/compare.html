@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Ease Data — Relation Contrast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/ease-design-system.css">
+    <style>
+        .custom-multiselect {
+            width: 100%;
+            height: 140px !important;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            font-size: 13px;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .custom-multiselect option {
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 2px;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        .custom-multiselect option:hover {
+            background-color: #f1f5f9;
+        }
+        .custom-multiselect option:checked {
+            background-color: #eff6ff linear-gradient(0deg, #eff6ff 0%, #eff6ff 100%);
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+        .tabs-nav {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .tab-item {
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        .tab-item:hover {
+            background: var(--surface-2);
+        }
+        .tab-item.active {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transform: translateY(-1px);
+        }
+        .page-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .page-header h1 {
+            color: white;
+            margin-bottom: 8px;
+            font-size: 28px;
+            position: relative;
+            z-index: 2;
+        }
+        .page-header p {
+            color: rgba(255,255,255,0.85);
+            margin: 0;
+            font-size: 15px;
+            position: relative;
+            z-index: 2;
+        }
+        .page-header::after {
+            content: '';
+            position: absolute;
+            right: -50px;
+            top: -50px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 1;
+        }
+    </style>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        /* compare.html specific functional overrides */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px;
+        }
+
+        .search-container {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: var(--text-faint);
+            pointer-events: none;
+        }
+
+        /* Tabs Refinement */
+        .tabs-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-item {
+            padding: 10px 20px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: var(--text-faint);
+            transition: var(--t-base);
+            margin-bottom: -1px;
+        }
+
+        .tab-item:hover {
+            color: var(--text);
+            background: rgba(0,0,0,0.02);
+        }
+
+        .tab-item.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            background: #eff6ff;
+        }
+
+        /* Premium Group Item Styling */
+        .group-item {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .group-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        .group-head {
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            background: white;
+        }
+
+        .group-head:hover {
+            background: #f8fafc;
+        }
+
+        .group-item.open {
+            border-color: var(--primary);
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.1);
+        }
+
+        .group-item.open .group-head {
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .group-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1e293b;
+            letter-spacing: -0.01em;
+        }
+
+        .group-type {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid transparent;
+        }
+
+        .group-type.phone {
+            background: #ecfdf5;
+            color: #059669;
+            border-color: #d1fae5;
+        }
+
+        .group-type.email {
+            background: #eff6ff;
+            color: #2563eb;
+            border-color: #dbeafe;
+        }
+
+        .group-type.merged {
+            background: #f5f3ff;
+            color: #7c3aed;
+            border-color: #ede9fe;
+        }
+        
+        .group-body {
+            background: #fafafa;
+        }
+
+        .sort-controls {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 8px;
+        }
+
+        .sort-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--text-faint);
+            letter-spacing: 0.05em;
+        }
+
+        /* Override cmp-table for comparison view */
+        .table-wrapper {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: auto;
+            max-height: 450px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            margin-top: 8px;
+            background: white;
+        }
+        
+        .cmp-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 13px;
+        }
+
+        .cmp-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 10px 16px;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .cmp-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            transition: background 0.15s;
+        }
+
+        .cmp-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .cmp-table tbody tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .hl {
+            background-color: #fef08a !important;
+            color: #92400e;
+            font-weight: 600;
+        }
+
+        @keyframes pulseBorder {
+            0% { border-color: var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+            50% { border-color: #3b82f6; box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+            100% { border-color: var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        }
+
+        .pulse-highlight {
+            animation: pulseBorder 2s infinite;
+            border: 2px solid #3b82f6 !important;
+            border-radius: 12px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header class="header">
+        <a class="brand" href="dashboard.html">
+            <div class="brand-icon">📊</div>
+            Ease Data
+        </a>
+        <div class="admin-badge-wrap">
+            <span class="admin-badge">ADMIN</span>
+        </div>
+        <div class="header-spacer"></div>
+        <div class="header-user">
+            <button id="themeToggle" class="btn-ghost" onclick="ThemeManager.toggle()" style="padding: 6px 10px; font-size: 16px;">🌙</button>
+            <span id="adminName"><span class="user-avatar">A</span> Admin</span>
+            <button class="btn-ghost" onclick="doLogout()">Sign out</button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-label">Navigation</div>
+            <div class="nav-item" id="nav-overview" onclick="window.location.href='admin.html'">
+                <span class="nav-icon">📊</span> Overview
+            </div>
+            <div class="nav-item" id="nav-users" onclick="window.location.href='admin.html#users'">
+                <span class="nav-icon">👥</span> Users
+            </div>
+            <div class="nav-item" id="nav-files" onclick="window.location.href='admin.html#files'">
+                <span class="nav-icon">📁</span> All Files
+            </div>
+            <div class="nav-item active" id="nav-compare" onclick="window.location.href='compare.html'">
+                <span class="nav-icon">🔗</span> Relation Compare
+            </div>
+
+            <div class="sidebar-label">Active Users</div>
+            <div id="sidebar-users" class="sidebar-user-list">
+                <!-- Dynamically populated -->
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Relation Contrast Engine</h1>
+                    <p class="page-sub">Analyze, reconcile, and visualize dataset differences</p>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- FILE SELECTION -->
+                <div class="selection-panel">
+                    <div class="file-box" id="slot1" onclick="openPicker(1)">
+                        <div class="box-label">Primary File</div>
+                        <div class="box-name" id="name1">Click to select</div>
+                    </div>
+                    <div class="vs-circle">VS</div>
+                    <div class="file-box" id="slot2" onclick="openPicker(2)">
+                        <div class="box-label">Comparison File</div>
+                        <div class="box-name" id="name2">Click to select</div>
+                    </div>
+                </div>
+
+                <div id="colSelection" style="display: none; margin-top: 16px; margin-bottom: 24px; background: white; padding: 24px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                    <div style="display: flex; gap: 24px; justify-content: center; align-items: stretch; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 280px; max-width: 450px; text-align: left;">
+                            <div style="font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
+                                <span>PRIMARY MATCH KEY</span>
+                                <span style="font-size: 10px; font-weight: 700; background: #e0e7ff; color: #4338ca; padding: 3px 8px; border-radius: 12px;">File 1</span>
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-faint); margin-bottom: 12px;">Hold <kbd style="font-family: inherit; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; border: 1px solid #cbd5e1; font-weight: 600;">Ctrl</kbd> or <kbd style="font-family: inherit; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; border: 1px solid #cbd5e1; font-weight: 600;">Cmd</kbd> to build multi-column composite keys.</div>
+                            <select id="matchColumnSelect1" multiple class="custom-multiselect" onchange="runComparison()">
+                                <option value="">Auto-Detect / Full Row</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: center; padding: 0 8px;">
+                            <div style="width: 36px; height: 36px; border-radius: 50%; background: #f8fafc; border: 2px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #94a3b8; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">VS</div>
+                        </div>
+                        <div style="flex: 1; min-width: 280px; max-width: 450px; text-align: left;">
+                            <div style="font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
+                                <span>COMPARISON MATCH KEY</span>
+                                <span style="font-size: 10px; font-weight: 700; background: #e0e7ff; color: #4338ca; padding: 3px 8px; border-radius: 12px;">File 2</span>
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-faint); margin-bottom: 12px;">Ensure matching columns represent equivalent data formats.</div>
+                            <select id="matchColumnSelect2" multiple class="custom-multiselect" onchange="runComparison()">
+                                <option value="">Auto-Detect / Full Row</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top: 16px; border-top: 1px solid #f1f5f9; padding-top: 16px; display: flex; justify-content: flex-end; gap: 8px;">
+                        <button class="btn-ghost" onclick="resetSelection()" style="font-size: 12px; color: #64748b; font-weight: 600;">
+                            <span style="margin-right: 4px;">🧹</span> Clear All
+                        </button>
+                    </div>
+
+                    <!-- RESEARCH & COMPLIANCE TOOLS (Phase 10) -->
+                    <div style="margin-top: 12px; padding-top: 16px; border-top: 1px solid #f1f5f9;">
+                        <div style="font-size: 9px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+                            <span>🔬 RESEARCH & COMPLIANCE</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; padding: 10px 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="font-size: 16px;">🔒</span>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <span style="font-size: 12px; font-weight: 700; color: #1e293b;">Mask Sensitive Data</span>
+                                        <span style="font-size: 10px; color: #64748b;">Research Privacy Mode</span>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="chkMaskPII" onchange="runComparison()" style="width: 17px; height: 17px; accent-color: var(--primary);">
+                            </label>
+                            
+                            <button onclick="applyAutoMapping()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; color: #0369a1; font-weight: 700; font-size: 11px; cursor: pointer; transition: all 0.2s;">
+                                <span>🤖</span> AI Auto-Map Columns
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div id="resultsView" style="display: none;">
+                    <!-- WORKFLOW & STATUS (Phase 13) -->
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <div style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Reconciliation Status</div>
+                            <div id="statusBadge" style="background: #e2e8f0; color: #475569; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 12px; text-transform: uppercase;">DRAFT</div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="primary-btn" onclick="setReconciliationStatus('Draft')" style="font-size: 10px; padding: 4px 10px; background: white; border: 1px solid #cbd5e1; color: #475569;">Draft</button>
+                            <button class="primary-btn" onclick="setReconciliationStatus('Review')" style="font-size: 10px; padding: 4px 10px; background: #fffbeb; border: 1px solid #fef3c7; color: #92400e;">In Review</button>
+                            <button class="primary-btn" onclick="setReconciliationStatus('Certified')" style="font-size: 10px; padding: 4px 10px; background: #ecfdf5; border: 1px solid #d1fae5; color: #065f46;">🚀 Certify</button>
+                        </div>
+                    </div>
+
+                    <!-- SEARCH BAR -->
+
+                    <div class="search-container" style="display: flex; gap: 12px; align-items: center;">
+                        <div style="position: relative; flex: 1; display: flex;">
+                            <span class="search-icon" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%);">🔍</span>
+                            <input type="text" id="cmpSearch" class="toolbar-search" style="padding-left: 36px; width: 100%;"
+                                placeholder="Filter records by value..." oninput="onSearch(this.value)">
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="primary-btn" onclick="exportData()" style="padding: 8px 16px; border-radius: 6px; border: 1px solid #cbd5e1; background: white; color: #334155; font-weight: 600; cursor: pointer;">
+                                <span style="margin-right: 6px;">📄</span> Export View
+                            </button>
+                            <button class="primary-btn" id="btnSmartMerge" onclick="generateSmartMerge()" style="padding: 8px 16px; border-radius: 6px; border: none; background: #10b981; color: white; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                                <span>✨</span> Smart Merge
+                            </button>
+                            <button class="primary-btn" id="btnAuditExport" onclick="downloadAuditTrail()" style="padding: 8px 16px; border-radius: 6px; border: 1px solid #1e293b; background: #1e293b; color: white; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                                <span>🛡️</span> Audit Trail
+                            </button>
+                            <button class="primary-btn" id="btnGoldenRecord" onclick="downloadGoldenRecord()" style="padding: 8px 16px; border-radius: 6px; border: none; background: #fbbf24; color: #78350f; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                                <span>🏆</span> Golden Record
+                            </button>
+
+
+                        </div>
+
+                    </div>
+
+                    <!-- AUDIT & QA ALERTS (Phase 11) -->
+                    <div id="auditAlerts" style="display:none; margin-bottom: 24px;">
+                        <div id="dupeAlert" style="background: #fffbeb; border: 1px solid #fef3c7; border-left: 4px solid #f59e0b; padding: 14px 20px; border-radius: 12px; display: flex; align-items: flex-start; gap: 16px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.08);">
+                            <span style="font-size: 20px;">⚠️</span>
+                            <div>
+                                <div style="font-weight: 800; color: #92400e; font-size: 14px; margin-bottom: 2px;">Internal Duplicates Detected</div>
+                                <div id="dupeText" style="color: #b45309; font-size: 12.5px; line-height: 1.5;">One or both of your files contain duplicate records for the selected match key. This may skew reconciliation results.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUMMARY STRIPE -->
+
+                    <div class="stats-stripe" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+                        <div class="mini-stat" style="border: none; padding: 0;">
+                            <div class="mini-stat-label" style="text-transform: uppercase; letter-spacing: 0.05em; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 4px;">Total Matches</div>
+                            <div class="mini-stat-value" id="statMatches" style="font-size: 24px; font-weight: 700; color: var(--primary);">0</div>
+                            <div id="accuracyWrap" style="font-size: 10px; font-weight: 700; color: #10b981; margin-top: 2px; display: none;">Accuracy: <span id="statAccuracy">0</span>%</div>
+
+                        </div>
+                        <div class="mini-stat" style="border: none; padding: 0; border-left: 1px solid #e2e8f0; padding-left: 16px;">
+                            <div class="mini-stat-label" id="lblPhoneRel" style="text-transform: uppercase; letter-spacing: 0.05em; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 4px;">Phone Rel.</div>
+                            <div class="mini-stat-value" id="statPhone" style="font-size: 24px; font-weight: 700; color: #334155;">0</div>
+                        </div>
+                        <div class="mini-stat" style="border: none; padding: 0; border-left: 1px solid #e2e8f0; padding-left: 16px;">
+                            <div class="mini-stat-label" id="lblEmailRel" style="text-transform: uppercase; letter-spacing: 0.05em; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 4px;">Email Rel.</div>
+                            <div class="mini-stat-value" id="statEmail" style="font-size: 24px; font-weight: 700; color: #334155;">0</div>
+                        </div>
+                        <div class="mini-stat" style="border: none; padding: 0; border-left: 1px solid #e2e8f0; padding-left: 16px;">
+                            <div class="mini-stat-label" id="lblUnique1" style="text-transform: uppercase; letter-spacing: 0.05em; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 4px;">File 1 Unique</div>
+                            <div class="mini-stat-value" id="statUnique1" style="font-size: 24px; font-weight: 700; color: #334155;">0</div>
+                        </div>
+                        <div class="mini-stat" style="border: none; padding: 0; border-left: 1px solid #e2e8f0; padding-left: 16px;">
+                            <div class="mini-stat-label" id="lblUnique2" style="text-transform: uppercase; letter-spacing: 0.05em; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 4px;">File 2 Unique</div>
+                            <div class="mini-stat-value" id="statUnique2" style="font-size: 24px; font-weight: 700; color: #334155;">0</div>
+                        </div>
+                        <div class="mini-stat" style="border: none; padding: 0; border-left: 2px solid #fbbf24; padding-left: 16px;">
+                            <div class="mini-stat-label" style="text-transform: uppercase; letter-spacing: 0.05em; font-size: 10px; font-weight: 700; color: #b45309; margin-bottom: 4px;">Cell Drifts</div>
+                            <div class="mini-stat-value" id="statDrift" style="font-size: 24px; font-weight: 700; color: #d97706;">0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- RECONCILIATION HEALTH DASHBOARD (Phase 9) -->
+                    <div id="healthDashboard" style="display:none; margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+                        <div style="background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; gap: 24px; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">
+                            <div style="position: relative; width: 80px; height: 80px;">
+                                <svg viewBox="0 0 36 36" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f1f5f9" stroke-width="3" />
+                                    <path id="reconCircle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--primary)" stroke-width="3" stroke-dasharray="0, 100" stroke-linecap="round" style="transition: stroke-dasharray 1s ease-out;" />
+                                </svg>
+                                <div id="reconValue" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 15px; font-weight: 800; color: var(--text);">0%</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px;">Reconciliation Rate</div>
+                                <div style="font-size: 12px; color: var(--text-faint); line-height: 1.4;">Percentage of records successfully matched between datasets.</div>
+                            </div>
+                        </div>
+
+                        <div style="background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">
+                            <div style="font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <span>⚠️ Stability Risks (Drifted Columns)</span>
+                                <span>Impact</span>
+                            </div>
+                            <div id="stabilityList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- DATA EVOLUTION TIMELINE (Phase 10) -->
+                    <div id="researchEvolution" style="display:none; margin-bottom: 24px; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
+                        <div style="font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                            <span>⏱️ DATASET EVOLUTION</span>
+                            <span style="font-weight: 500; font-size: 9px; color: #94a3b8; text-transform: none;">Tracking record velocity across versions</span>
+                        </div>
+                        <div style="display: flex; gap: 40px; align-items: flex-end; padding: 20px 10px;">
+                            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <div id="evoBar1" style="width: 36px; height: 10px; background: #e2e8f0; border-radius: 4px 4px 0 0; transition: height 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);"></div>
+                                <div style="font-size: 10px; font-weight: 700; color: #64748b;">FILE 1</div>
+                            </div>
+                            <div style="font-size: 18px; margin-bottom: 20px; color: #cbd5e1;">➔</div>
+                            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <div id="evoBar2" style="width: 36px; height: 10px; background: var(--primary); border-radius: 4px 4px 0 0; transition: height 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);"></div>
+                                <div style="font-size: 10px; font-weight: 700; color: #64748b;">FILE 2</div>
+                            </div>
+                            <div style="flex: 1; border-left: 2px solid #f1f5f9; padding-left: 24px; padding-bottom: 5px;">
+                                <div id="evolutionText" style="font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.5;"></div>
+                                <div id="evolutionTrend" style="margin-top: 4px; font-size: 12px; font-weight: 700; color: #10b981;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    </div>
+
+                    <!-- FUZZY RECOMMENDATIONS (Phase 12) -->
+                    <div id="fuzzySect" style="display:none; margin-bottom: 24px;">
+                        <div style="font-size: 10px; font-weight: 800; color: #a21caf; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                            <span>🧩 AI Behavioral Recommendations (Fuzzy Matches)</span>
+                            <span style="font-weight: 500; font-size: 9px; color: #d946ef; text-transform: none;">Similarity detected based on Name/Zip/DOB fingerprinting</span>
+                        </div>
+                        <div id="fuzzyMatches" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+                            <div style="font-size: 12px; color: #94a3b8; text-align: center; padding: 10px;">Scanning for behavioral similarities...</div>
+                        </div>
+                    </div>
+
+                    <!-- QUALITY SCORECARD (Phase 11) -->
+
+                    <div id="qualitySection" style="display:none; margin-bottom: 24px; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
+                        <div style="font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                            <span>📊 COLUMN QUALITY SCORECARD</span>
+                            <span style="font-weight: 500; font-size: 9px; color: #94a3b8; text-transform: none;">Analyzing data density and completeness</span>
+                        </div>
+                        <div id="qualityScorecard" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+                            <div style="font-size: 12px; color: #94a3b8; text-align: center; padding: 20px;">Computing data quality metrics...</div>
+                        </div>
+                    </div>
+
+                    <!-- PLAIN ENGLISH INSIGHT BANNER -->
+
+                    <div id="insightBanner" style="display:none; margin-bottom: 24px; background: #e0f2fe; border: 1px solid #bae6fd; padding: 16px 20px; border-radius: 12px; align-items: flex-start; gap: 12px;">
+                        <span style="font-size: 24px;">💡</span>
+                        <div>
+                            <div style="font-weight: 700; color: #0369a1; font-size: 15px; margin-bottom: 4px;">Smart Insights</div>
+                            <div id="insightBannerText" style="color: #0c4a6e; font-size: 13.5px; line-height: 1.5;"></div>
+                        </div>
+                    </div>
+
+                    <!-- TABS -->
+
+                    <div class="tabs-nav">
+                        <div class="tab-item active" onclick="setFilter('all')">All Matches</div>
+                        <div class="tab-item" id="tabMerged" onclick="setFilter('merged')">Dual Matches</div>
+                        <div class="tab-item" id="tabFuzzy" onclick="setFilter('fuzzy')" style="color:#7c3aed; border-color:transparent;">✨ Fuzzy Matches</div>
+                        <div class="tab-item" id="tabPhone" onclick="setFilter('phone')">Phone Only</div>
+                        <div class="tab-item" id="tabEmail" onclick="setFilter('email')">Email Only</div>
+                        <div class="tab-item" id="tabDrift" onclick="setFilter('drift')" style="color:#d97706; border-color:transparent;">⚡ Data Drift</div>
+                        <div class="tab-item" id="tabMissing2" onclick="setFilter('file1_only')">Missing in File 2</div>
+                        <div class="tab-item" id="tabMissing1" onclick="setFilter('file2_only')">Missing in File 1</div>
+
+                        <div class="sort-controls">
+                            <button id="btnSmartCols" onclick="toggleSmartColumns()" style="font-size:11px; font-weight:700; background:rgba(255,255,255,0.7); border:1px solid #cbd5e1; border-radius:4px; padding:4px 8px; cursor:pointer; color:#475569; transition:all 0.2s;">✨ Smart View: ON</button>
+                            <span class="sort-label" style="margin-left:8px;">SORT BY:</span>
+                            <select class="filter-select" onchange="setSort(this.value)">
+                                <option value="most">Most Duplicates</option>
+                                <option value="least">Least Duplicates</option>
+                                <option value="az">Value (A-Z)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- LIST -->
+                    <div id="groupsList">
+                        <!-- Items injected here -->
+                    </div>
+                </div>
+
+                <!-- EMPTY STATE -->
+                <div id="emptyView" style="padding: 100px 0; text-align: center;">
+                    <div style="font-size: 48px; margin-bottom: 20px; opacity: 0.3;">🔗</div>
+                    <h4 style="font-size: 18px; color: var(--text);">Ready for Analysis</h4>
+                    <p style="color: var(--text-faint); max-width: 320px; margin: 10px auto;">Select two files above to
+                        begin searching for relationships between datasets.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- PICKER MODAL -->
+    <div id="pickerModal" class="modal-overlay">
+        <div class="modal" style="width: 500px;">
+            <div class="modal-header">
+                <div class="modal-title">Select Dataset</div>
+                <button class="modal-close" onclick="closePicker()">✕</button>
+            </div>
+            <div class="modal-body picker-list" id="fileList">
+                <!-- Files here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="js/config.js"></script>
+    <script src="js/theme-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/compare.js?v=6"></script>
+</body>
+
+</html>

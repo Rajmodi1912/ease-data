@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Ease Data — Viewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/ease-design-system.css">
+    <link rel="stylesheet" href="css/viewer.css">
+    <style>
+        /* All viewer styles are now in viewer.css (light theme) */
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ═══════════════════════════════════
+       PRIMARY TOP BAR
+  ═══════════════════════════════════ -->
+    <div class="viewer-topbar">
+        <button class="tb-btn" onclick="goBack()">← Back</button>
+        <div class="file-title-bar">
+            <input id="viewerSearch" class="viewer-search-input" placeholder="Search in file..."
+                onkeyup="handleViewerSearch(event)">
+            <span class="file-title-icon">📊</span>
+            <span class="file-title-name" id="fileTitle">Loading…</span>
+            <span class="row-count-badge" id="rowCountBadge" style="display:none;"></span>
+            <span id="nullBadge" class="null-badge" style="display:none;"></span>
+            <span class="file-cat-badge" id="catBadge"></span>
+        </div>
+
+        <button class="tb-btn blue" onclick="openDuplicateManager()">🗂 Duplicates</button>
+        <button class="tb-btn blue" onclick="openRelDrawer()">🔗 Relations</button>
+        <button id="themeToggle" class="tb-btn" onclick="ThemeManager.toggle()" style="margin-left:8px; width:36px; padding:0; font-size:16px;">🌙</button>
+    </div>
+
+    <!-- ═══════════════════════════════════
+       DATA TOOLS BAR
+  ═══════════════════════════════════ -->
+    <div class="tools-bar">
+        <span class="tools-bar-label">Data Tools:</span>
+        <button class="tb-btn" onclick="promptRename()">🏷 Rename Column</button>
+        <button class="tb-btn blue" onclick="deduplicate()">✨ Remove Duplicates</button>
+        <button class="tb-btn discard" onclick="removeNullRows()">🗑 Remove Null Rows</button>
+        <button id="saveChangesBtn" class="tb-btn save" onclick="saveChanges()">💾 Save Changes</button>
+        <button id="dontSaveBtn" class="tb-btn discard" onclick="discardChanges()">✖ Discard</button>
+        <button id="downloadBtn" class="tb-btn green" onclick="downloadCleaned()">📥 Download Cleaned</button>
+    </div>
+
+    <!-- ═══════════════════════════════════
+       DUPLICATES PANEL
+  ═══════════════════════════════════ -->
+    <div class="rel-panel" id="relPanel">
+        <div class="rel-inner">
+            <div class="rel-controls">
+                <span class="rel-mode-label">Mode:</span>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" id="btn-individual"
+                        onclick="setMode('individual')">Individual</button>
+                    <button class="mode-btn" id="btn-combined" onclick="setMode('combined')">Combined</button>
+                </div>
+                <span class="rel-stat" id="relStat">Select columns to highlight duplicates</span>
+                <button class="rel-clear" onclick="clearDupes()">✕ Clear</button>
+            </div>
+            <div class="chips-row" id="colChipsRow">
+                <span style="color:var(--text-faint);font-size:12px;">Loading columns…</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════ -->
+    <div class="viewer-content">
+
+        <!-- DATA CARD -->
+        <div class="data-card" id="dataCard" style="position:relative;">
+            <div class="spinner-overlay" id="loadingSpinner">
+                <div class="spinner"></div>
+            </div>
+            <div id="tableContainer"></div>
+            <div id="paginationContainer"></div>
+        </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════
+       RELATIONS SLIDE-IN DRAWER
+  ═══════════════════════════════════ -->
+    <div class="rel-drawer-backdrop" id="relDrawerBackdrop" onclick="closeRelDrawer()"></div>
+
+    <div class="rel-drawer" id="relDrawer">
+
+        <!-- Header -->
+        <div class="rel-drawer-header">
+            <span style="font-size:16px;">🔗</span>
+            <span class="rel-drawer-title">Relations Intelligence</span>
+            <button class="rel-drawer-rescan" onclick="loadRelations()">↺ Rescan</button>
+            <button class="rel-drawer-close" onclick="closeRelDrawer()">✕</button>
+        </div>
+
+        <!-- Spinner (shown while loading) -->
+        <div class="rel-drawer-spinner" id="relDrawerSpinner">
+            <div class="spinner"></div>
+        </div>
+
+        <!-- Content (hidden while loading) -->
+        <div id="relDrawerContent" style="display:none; flex:1; min-height:0; flex-direction:column; overflow:hidden;">
+
+            <!-- Stat cards -->
+            <div class="rel-stat-row">
+                <div class="rel-stat-card">
+                    <div class="rsc-label">Total Rows</div>
+                    <div class="rsc-value blue" id="relTotalRows">—</div>
+                </div>
+                <div class="rel-stat-card">
+                    <div class="rsc-label">📱 Phone Dupes</div>
+                    <div class="rsc-value amber" id="relDupePhonesVal">—</div>
+                </div>
+                <div class="rel-stat-card">
+                    <div class="rsc-label">📧 Email Dupes</div>
+                    <div class="rsc-value red" id="relDupeEmailsVal">—</div>
+                </div>
+                <div class="rel-stat-card">
+                    <div class="rsc-label">🧠 Merged</div>
+                    <div class="rsc-value green" id="relMergedVal">—</div>
+                </div>
+            </div>
+
+            <!-- Detected columns note -->
+            <div style="padding:8px 14px 0; font-size:11px; color:#475569;">
+                Phone col: <span id="relPhoneCol" style="color:#60a5fa;font-weight:600;">—</span>
+                &nbsp;·&nbsp;
+                Email col: <span id="relEmailCol" style="color:#60a5fa;font-weight:600;">—</span>
+            </div>
+
+            <!-- Pill tabs -->
+            <!-- FIX Bug 3: buttons were illegally nested; now properly closed siblings with labels -->
+            <div class="rel-tabs">
+                <button class="rel-tab active" id="relTab-phones" onclick="viewerSetRelTab('phones')">📱 Phones</button>
+                <button class="rel-tab" id="relTab-emails" onclick="viewerSetRelTab('emails')">📧 Emails</button>
+                <button class="rel-tab" id="relTab-merged" onclick="viewerSetRelTab('merged')">🧠 Merged</button>
+                <button class="rel-tab" id="relTab-health" onclick="viewerSetRelTab('health')">🏥 Health</button>
+            </div>
+
+            <!-- Filter bar -->
+            <div class="rel-filter-bar">
+                <!-- FIX Bug 4: was oninput="viewerOnSearch()" — now matches exposed window.viewerOnSearch -->
+                <input class="rel-search-input" id="relSearchInput" placeholder="Search value…"
+                    oninput="viewerOnSearch()">
+                <select class="rel-sort-select" id="relSortSelect" onchange="viewerOnRelSort()">
+                    <option value="most">Most duplicates</option>
+                    <option value="least">Least duplicates</option>
+                    <option value="az">A → Z</option>
+                    <option value="za">Z → A</option>
+                </select>
+            </div>
+
+            <!-- Results count -->
+            <div class="rel-results-count" id="relResultsCount"></div>
+
+            <!-- Groups scroll area -->
+            <div class="rel-groups-body" id="relGroupsBody"></div>
+
+            <!-- Health Profile area (new) -->
+            <div class="rel-groups-body" id="relHealthBody" style="display:none; padding:16px;"></div>
+
+        </div>
+    </div>
+
+    <div class="rel-drawer" id="dupeDrawer">
+        <div class="rel-drawer-header">
+            <span class="rel-drawer-title">Duplicate Groups</span>
+            <button class="rel-drawer-close" onclick="closeDupeDrawer()">✕</button>
+        </div>
+
+        <div class="rel-groups-body" id="dupeGroupsBody"></div>
+
+
+        <div style="padding:12px;border-top:1px solid rgba(255,255,255,.1);">
+            <button class="tb-btn discard" onclick="deleteSelectedRows()">Delete Selected Rows</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+       CONFIRM MODAL
+  ═══════════════════════════════════ -->
+    <div class="confirm-overlay" id="confirmOverlay">
+        <div class="confirm-box">
+            <div class="confirm-title" id="confirmTitle">Confirm Action</div>
+            <div class="confirm-text" id="confirmText"></div>
+            <div class="confirm-actions">
+                <button class="btn-cancel-custom" onclick="closeConfirm()">Cancel</button>
+                <button class="btn-confirm" id="confirmBtnAction">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+       RENAME MODAL
+  ═══════════════════════════════════ -->
+    <div class="confirm-overlay" id="renameOverlay">
+        <div class="confirm-box">
+            <div class="confirm-title">Rename Column</div>
+            <p class="confirm-text" id="renameDesc">Enter a new name for the column.</p>
+            <input type="text" id="renameInput" class="confirm-input" placeholder="New column name…">
+            <div class="confirm-actions">
+                <button class="btn-cancel-custom"
+                    onclick="document.getElementById('renameOverlay').classList.remove('open')">Cancel</button>
+                <button class="btn-confirm" id="renameBtnAction">Rename</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+       EXPORT MODAL
+  ═══════════════════════════════════ -->
+    <div class="confirm-overlay" id="exportOverlay">
+        <div class="confirm-box" style="width:400px;">
+            <div class="confirm-title">Export Options</div>
+            <p class="confirm-text">Choose your preferred format for the cleaned data.</p>
+            <div class="export-grid">
+                <div class="export-option" onclick="exportFile('csv')">
+                    <span class="export-icon">📄</span>
+                    <span class="export-name">CSV Format</span>
+                    <span class="export-desc">Standard data format</span>
+                </div>
+                <div class="export-option" onclick="exportFile('excel')">
+                    <span class="export-icon">📊</span>
+                    <span class="export-name">Excel (XLSX)</span>
+                    <span class="export-desc">Formatted spreadsheet</span>
+                </div>
+            </div>
+            <div class="confirm-actions">
+                <button class="btn-cancel-custom" style="width:100%"
+                    onclick="document.getElementById('exportOverlay').classList.remove('open')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+       STATUS TOAST
+  ═══════════════════════════════════ -->
+    <div id="statusToast" class="status-toast">
+        <span id="statusIcon">✨</span>
+        <span id="statusMsg">Action Successful</span>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+       SCRIPTS
+  ═══════════════════════════════════════════════ -->
+    <script src="js/config.js"></script>
+    <script src="js/theme-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+
+    <script src="js/state.js"></script> <!-- ADD THIS -->
+
+    <script src="js/viewer-core.js"></script>
+    <script src="js/viewer-duplicates.js"></script>
+    <script src="js/viewer-relations.js"></script>
+    <script src="js/viewer-quality.js"></script>
+
+</body>
+
+</html>

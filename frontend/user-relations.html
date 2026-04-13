@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Global Relations — Ease Data</title>
+    <link rel="stylesheet" href="css/ease-design-system.css">
+    <style>
+        /* Inline stat card for this page */
+        .rel-stat {
+            display: inline-flex;
+            flex-direction: column;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: var(--r-md);
+            padding: 16px 22px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-xs);
+            min-width: 180px;
+        }
+
+        .rel-stat .stat-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin-bottom: 4px;
+        }
+
+        .rel-stat .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text);
+            font-family: var(--mono);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <a class="brand" href="dashboard.html">
+            <div class="brand-icon">📊</div>
+            Ease Data
+        </a>
+        <div class="header-user-type" id="headerRoleBadge">
+            <!-- Populated by JS -->
+        </div>
+        <div class="header-spacer"></div>
+        <div class="header-user">
+            <button id="themeToggle" class="btn-ghost" onclick="ThemeManager.toggle()" style="padding: 6px 10px; font-size: 16px;">🌙</button>
+            <span id="headerUserName"><span class="user-avatar">?</span> User</span>
+            <button class="btn-ghost" onclick="doLogout()">Sign out</button>
+        </div>
+    </header>
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebarNav">
+            <div class="sidebar-label">Navigation</div>
+            <div class="nav-item" id="nav-home" onclick="window.location.href='dashboard.html'">
+                <span class="nav-icon">📈</span> My Stats
+            </div>
+            <div class="nav-item" id="nav-files" onclick="window.location.href='index.html'">
+                <span class="nav-icon">📁</span> My Files
+            </div>
+            <div class="nav-item active" id="nav-relations" onclick="window.location.href='user-relations.html'">
+                <span class="nav-icon">🌐</span> Global Relations
+            </div>
+
+            <div id="adminSections" style="display:none;">
+                <div class="sidebar-label">Administration</div>
+                <div class="nav-item" onclick="window.location.href='admin.html'">
+                    <span class="nav-icon">📊</span> Admin Panel
+                </div>
+                <div class="nav-item" onclick="window.location.href='compare.html'">
+                    <span class="nav-icon">🔗</span> Relation Contrast
+                </div>
+
+                <div class="sidebar-label">Active Users</div>
+                <div id="sidebar-users" class="sidebar-user-list">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+
+            <!-- Page header -->
+            <div class="page-header">
+                <button class="btn-back" onclick="window.location.href='dashboard.html'">← Back</button>
+                <div>
+                    <div class="page-title">Global Relations</div>
+                    <div class="page-sub">Duplicates detected across your entire data library</div>
+                </div>
+            </div>
+
+            <!-- STATS GRID -->
+            <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;">
+                <div class="stat-card blue">
+                    <div class="stat-icon">📱</div>
+                    <div class="stat-label">Phone Matches</div>
+                    <div class="stat-value" id="statPhone">—</div>
+                    <div class="stat-sub">Across files</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">📧</div>
+                    <div class="stat-label">Email Matches</div>
+                    <div class="stat-value" id="statEmail">—</div>
+                    <div class="stat-sub">Across files</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon">💎</div>
+                    <div class="stat-label">Merged Identities</div>
+                    <div class="stat-value" id="statMerged">—</div>
+                    <div class="stat-sub">High confidence</div>
+                </div>
+            </div>
+
+            <!-- Toolbar: search + filters -->
+            <div class="card-toolbar"
+                style="margin-bottom:16px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--white); box-shadow:var(--shadow-xs);">
+                <div class="toolbar-search-wrap">
+                    <span class="toolbar-search-icon">🔍</span>
+                    <input type="text" class="toolbar-search" id="relSearch"
+                        placeholder="Search by name, phone, or email…" oninput="onSearch(this.value)">
+                </div>
+
+                <div class="toolbar-divider"></div>
+
+                <span class="filter-label">Type</span>
+                <select
+                    style="padding:7px 10px; border:1px solid var(--border); border-radius:var(--r-sm); font-family:var(--font); font-size:13px; color:var(--text); background:var(--white); outline:none; cursor:pointer;"
+                    id="typeFilter" onchange="runFilters()">
+                    <option value="all">All</option>
+                    <option value="phone">Phone</option>
+                    <option value="email">Email</option>
+                    <option value="merged">Merged</option>
+                </select>
+
+                <span class="filter-label">Sort</span>
+                <select
+                    style="padding:7px 10px; border:1px solid var(--border); border-radius:var(--r-sm); font-family:var(--font); font-size:13px; color:var(--text); background:var(--white); outline:none; cursor:pointer;"
+                    id="sortFilter" onchange="runFilters()">
+                    <option value="count">Match Count</option>
+                    <option value="files">File Count</option>
+                    <option value="value">Value</option>
+                </select>
+            </div>
+
+            <!-- Results -->
+            <div id="resultsList">
+                <div style="text-align:center;padding:56px 20px;color:var(--text-faint);">
+                    <span class="spinner"></span> Analyzing your library…
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-bar" id="paginationBar" style="display:none;">
+                <button class="pg-btn" id="prevBtn" onclick="changePage(-1)">← Prev</button>
+                <span class="pg-info" id="pageInfo">Page 1</span>
+                <button class="pg-btn" id="nextBtn" onclick="changePage(1)">Next →</button>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/theme-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/user-relations.js"></script>
+
+</body>
+
+</html>

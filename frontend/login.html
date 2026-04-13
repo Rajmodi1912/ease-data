@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Ease Data — Sign In</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #2563eb;
+            --blue-hover: #1d4ed8;
+            --blue-subtle: #eff6ff;
+            --blue-border: #bfdbfe;
+            --blue-text: #1d4ed8;
+            --red: #ef4444;
+            --red-hover: #dc2626;
+            --red-subtle: #fef2f2;
+            --red-border: #fecaca;
+            --green-subtle: #f0fdf4;
+            --green-border: #bbf7d0;
+            --green-text: #15803d;
+            --surface: #fff;
+            --surface-subtle: #f8f9fb;
+            --surface-hover: #f2f4f8;
+            --border: #e5e7eb;
+            --border-strong: #d1d5db;
+            --text-primary: #111318;
+            --text-body: #374151;
+            --text-muted: #6b7280;
+            --text-faint: #9ca3af;
+            --font: 'DM Sans', -apple-system, system-ui, sans-serif;
+            --ease: cubic-bezier(.16, 1, .3, 1);
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: var(--font);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background: #f5f7fa;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Split layout: left branding panel + right form */
+        .left-panel {
+            width: 420px;
+            min-width: 420px;
+            background: #0f1117;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* Decorative orb */
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: -80px;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(37, 99, 235, .22) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, .12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Grid lines on left panel */
+        .left-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        .left-top {
+            position: relative;
+            z-index: 1;
+        }
+
+        .left-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 48px;
+        }
+
+        .left-logo-mark {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 4px 16px rgba(37, 99, 235, .4);
+        }
+
+        .left-logo-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -.025em;
+        }
+
+        .left-headline {
+            font-size: 30px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.18;
+            letter-spacing: -.03em;
+            margin-bottom: 14px;
+        }
+
+        .left-headline span {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .left-sub {
+            font-size: 14px;
+            color: rgba(255, 255, 255, .45);
+            line-height: 1.6;
+            max-width: 300px;
+            font-weight: 400;
+        }
+
+        /* Feature bullets */
+        .left-features {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, .5);
+        }
+
+        .feature-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(59, 130, 246, .18);
+            border: 1px solid rgba(59, 130, 246, .3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+
+        .left-footer {
+            position: relative;
+            z-index: 1;
+            font-size: 11px;
+            color: rgba(255, 255, 255, .2);
+        }
+
+        /* Right panel — the form */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: #f5f7fa;
+        }
+
+        .form-box {
+            width: 100%;
+            max-width: 380px;
+            animation: formIn .4s var(--ease);
+        }
+
+        @keyframes formIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-heading {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -.03em;
+            margin-bottom: 4px;
+        }
+
+        .form-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            background: var(--surface-subtle);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 9px 16px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            background: transparent;
+            transition: all .15s var(--ease);
+            border-right: 1.5px solid var(--border);
+        }
+
+        .tab:last-child {
+            border-right: none;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+            background: var(--surface-hover);
+        }
+
+        .tab.active {
+            color: var(--text-primary);
+            background: var(--surface);
+            box-shadow: inset 0 -2px 0 var(--blue);
+        }
+
+        /* Panels */
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        /* Fields */
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            font-family: var(--font);
+            font-size: 13.5px;
+            color: var(--text-primary);
+            background: var(--surface);
+            outline: none;
+            transition: all .15s;
+        }
+
+        input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+        }
+
+        input::placeholder {
+            color: var(--text-faint);
+        }
+
+        /* Messages */
+        .msg {
+            display: none;
+            border-radius: 7px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            font-weight: 500;
+            margin-bottom: 14px;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .msg.show {
+            display: flex;
+        }
+
+        .msg.error {
+            background: var(--red-subtle);
+            color: var(--red-hover);
+            border: 1px solid var(--red-border);
+        }
+
+        .msg.success {
+            background: var(--green-subtle);
+            color: var(--green-text);
+            border: 1px solid var(--green-border);
+        }
+
+        /* Submit button */
+        .submit-btn {
+            width: 100%;
+            padding: 11px;
+            background: var(--text-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .16s var(--ease);
+            letter-spacing: -.01em;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-btn:hover {
+            background: #000;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .panel-hint {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 16px;
+        }
+
+        .panel-hint span {
+            color: var(--blue);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .panel-hint span:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive: stack on smaller screens */
+        @media (max-width: 768px) {
+            .left-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LEFT BRANDING PANEL -->
+    <div class="left-panel">
+        <div class="left-grid"></div>
+        <div class="left-top">
+            <div class="left-logo">
+                <div class="left-logo-mark">📊</div>
+                <span class="left-logo-name">Ease Data</span>
+            </div>
+            <div class="left-headline">
+                Data management,<br><span>made effortless.</span>
+            </div>
+            <p class="left-sub">Upload, organise, and explore your spreadsheets and CSV files — all in one clean
+                workspace.</p>
+        </div>
+        <div class="left-features">
+            <div class="feature-item">
+                <div class="feature-dot">✓</div> Upload Excel &amp; CSV files instantly
+            </div>
+            <div class="feature-item">
+                <div class="feature-dot">✓</div> Organize into categories
+            </div>
+            <div class="feature-item">
+                <div class="feature-dot">✓</div> Browse &amp; search your data
+            </div>
+            <div class="feature-item">
+                <div class="feature-dot">✓</div> Detect duplicate values
+            </div>
+        </div>
+        <div class="left-footer">© 2025 Ease Data · Secured with JWT</div>
+    </div>
+
+    <!-- RIGHT FORM PANEL -->
+    <div class="right-panel">
+        <div class="form-box">
+            <h1 class="form-heading">Welcome back</h1>
+            <p class="form-sub">Sign in to your account to continue</p>
+
+            <div class="tabs">
+                <div class="tab active" id="tab-login" onclick="switchTab('login')">Sign In</div>
+                <div class="tab" id="tab-register" onclick="switchTab('register')">Create Account</div>
+            </div>
+
+            <!-- SIGN IN -->
+            <form class="panel active" id="panel-login" onsubmit="event.preventDefault(); doLogin();">
+                <div class="msg error" id="loginError"><span>⚠</span><span id="loginErrorText"></span></div>
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username">
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password"
+                        autocomplete="current-password">
+                </div>
+                <button type="submit" class="submit-btn" id="loginBtn">
+                    Sign In <span>→</span>
+                </button>
+                <div class="panel-hint" style="margin-top:12px;">
+                    <a href="forgot-password.html"
+                        style="color:var(--blue);text-decoration:none;font-weight:600;">Forgot password?</a>
+                </div>
+                <div class="panel-hint">No account? <span onclick="switchTab('register')">Create one free</span></div>
+            </form>
+
+            <!-- CREATE ACCOUNT -->
+            <form class="panel" id="panel-register" onsubmit="event.preventDefault(); doRegister();">
+                <div class="msg error" id="registerError"><span>⚠</span><span id="registerErrorText"></span></div>
+                <div class="msg success" id="registerSuccess"><span>✓</span><span id="registerSuccessText"></span></div>
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" id="regUsername" placeholder="Choose a username" autocomplete="username">
+                </div>
+                <div class="field">
+                    <label>Email Address</label>
+                    <input type="text" id="regEmail" placeholder="e.g. name@example.com" autocomplete="email">
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" placeholder="Choose a password" autocomplete="new-password">
+                </div>
+                <div class="field">
+                    <label>Confirm Password</label>
+                    <input type="password" id="regConfirm" placeholder="Repeat your password"
+                        autocomplete="new-password">
+                </div>
+                <button type="submit" class="submit-btn" id="registerBtn">
+                    Create Account <span>→</span>
+                </button>
+                <div class="panel-hint">Already have an account? <span onclick="switchTab('login')">Sign in</span></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        if (authToken()) {
+            verifyAuth().then(valid => {
+                if (valid) window.location.href = authRole() === 'admin' ? 'admin.html' : 'index.html';
+            });
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Enter') return;
+            const id = document.querySelector('.panel.active').id;
+            if (id === 'panel-login') doLogin();
+            if (id === 'panel-register') doRegister();
+        });
+        function switchTab(t) {
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + t).classList.add('active');
+            document.getElementById('panel-' + t).classList.add('active');
+        }
+        function doLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+            if (!username || !password) { showMsg('loginError', 'loginErrorText', 'Please enter your username and password.'); return; }
+            btn.disabled = true; btn.innerHTML = 'Signing in…';
+            hideMsg('loginError');
+            fetch(`${backend}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.error) { showMsg('loginError', 'loginErrorText', data.error); btn.disabled = false; btn.innerHTML = 'Sign In <span>→</span>'; return; }
+                    authSave(data.token, data.role, data.username);
+                    window.location.href = data.role === 'admin' ? 'admin.html' : 'index.html';
+                })
+                .catch(() => { showMsg('loginError', 'loginErrorText', 'Cannot connect. Is the backend running?'); btn.disabled = false; btn.innerHTML = 'Sign In <span>→</span>'; });
+        }
+        function doRegister() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+            const btn = document.getElementById('registerBtn');
+            hideMsg('registerError'); hideMsg('registerSuccess');
+            if (!username || username.length < 3) { showMsg('registerError', 'registerErrorText', 'Username must be at least 3 characters.'); return; }
+            if (!password || password.length < 4) { showMsg('registerError', 'registerErrorText', 'Password must be at least 4 characters.'); return; }
+            if (password !== confirm) { showMsg('registerError', 'registerErrorText', 'Passwords do not match.'); return; }
+            const email = document.getElementById('regEmail').value.trim();
+            if (!email || !email.includes('@')) { showMsg('registerError', 'registerErrorText', 'Please enter a valid email address.'); return; }
+
+            btn.disabled = true; btn.innerHTML = 'Creating…';
+            fetch(`${backend}/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, email })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    btn.disabled = false; btn.innerHTML = 'Create Account <span>→</span>';
+                    if (data.error) { showMsg('registerError', 'registerErrorText', data.error); return; }
+                    showMsg('registerSuccess', 'registerSuccessText', 'Account created! Signing you in…');
+                    setTimeout(() => {
+                        fetch(`${backend}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) })
+                            .then(r => r.json()).then(d => { authSave(d.token, d.role, d.username); window.location.href = 'index.html'; });
+                    }, 900);
+                })
+                .catch(() => { btn.disabled = false; btn.innerHTML = 'Create Account <span>→</span>'; showMsg('registerError', 'registerErrorText', 'Cannot connect. Is the backend running?'); });
+        }
+        function showMsg(id, textId, msg) {
+            const el = document.getElementById(id);
+            document.getElementById(textId).innerText = msg;
+            el.classList.add('show');
+        }
+        function hideMsg(id) { document.getElementById(id).classList.remove('show'); }
+    </script>
+</body>
+
+</html>

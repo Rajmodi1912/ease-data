@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ease Data — Dashboard</title>
+    <link rel="stylesheet" href="css/ease-design-system.css">
+    <style>
+        /* ── Dashboard-specific overrides ── */
+        .main {
+            overflow-y: auto;
+            padding: 20px 24px;
+            background: #f4f6f9;
+        }
+
+        /* ── Page greeting ── */
+        .dash-greeting {
+            margin-bottom: 18px;
+        }
+
+        .dash-greeting-eyebrow {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--accent);
+            margin-bottom: 2px;
+        }
+
+        .dash-greeting-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -.02em;
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+
+        .dash-greeting-sub {
+            font-size: 12.5px;
+            color: var(--text-faint);
+        }
+
+        /* ── Stat cards grid ── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 16px 16px 14px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            transition: box-shadow .18s ease, transform .18s ease;
+            cursor: default;
+        }
+
+        .kpi-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-3px);
+        }
+
+        /* Top accent bar */
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: var(--r-md) var(--r-md) 0 0;
+        }
+
+        .kpi-card.blue::before {
+            background: #3b82f6;
+        }
+
+        .kpi-card.green::before {
+            background: #10b981;
+        }
+
+        .kpi-card.purple::before {
+            background: #8b5cf6;
+        }
+
+        .kpi-card.amber::before {
+            background: #f59e0b;
+        }
+
+        /* Background blob */
+        .kpi-blob {
+            position: absolute;
+            bottom: -14px;
+            right: -14px;
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: .07;
+        }
+
+        .kpi-card.blue .kpi-blob {
+            background: #3b82f6;
+        }
+
+        .kpi-card.green .kpi-blob {
+            background: #10b981;
+        }
+
+        .kpi-card.purple .kpi-blob {
+            background: #8b5cf6;
+        }
+
+        .kpi-card.amber .kpi-blob {
+            background: #f59e0b;
+        }
+
+        .kpi-icon-wrap {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .kpi-card.blue .kpi-icon-wrap {
+            background: #eff6ff;
+        }
+
+        .kpi-card.green .kpi-icon-wrap {
+            background: #ecfdf5;
+        }
+
+        .kpi-card.purple .kpi-icon-wrap {
+            background: #faf5ff;
+        }
+
+        .kpi-card.amber .kpi-icon-wrap {
+            background: #fffbeb;
+        }
+
+        .kpi-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text);
+            font-family: var(--mono);
+            line-height: 1;
+            margin-bottom: 6px;
+            letter-spacing: -.02em;
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--text-faint);
+            font-weight: 500;
+        }
+
+        /* ── Quick actions row ── */
+        .quick-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border-radius: var(--r-sm);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all .18s ease;
+            text-decoration: none;
+        }
+
+        .quick-btn.primary {
+            background: var(--text);
+            color: white;
+            box-shadow: 0 2px 8px rgba(15, 17, 23, .15);
+        }
+
+        .quick-btn.primary:hover {
+            background: #1e2332;
+            box-shadow: 0 4px 14px rgba(15, 17, 23, .22);
+            transform: translateY(-1px);
+        }
+
+        .quick-btn.secondary {
+            background: var(--white);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .quick-btn.secondary:hover {
+            background: var(--accent-light);
+            border-color: var(--accent-border);
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .quick-btn-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        .quick-btn.primary .quick-btn-icon {
+            background: rgba(255, 255, 255, .15);
+        }
+
+        .quick-btn.secondary .quick-btn-icon {
+            background: var(--surface-2);
+        }
+
+        /* ── Recent uploads card ── */
+        .uploads-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .uploads-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 18px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .uploads-card-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--surface-2);
+            border-radius: var(--r-sm);
+            display: grid;
+            place-items: center;
+            font-size: 13px;
+        }
+
+        .uploads-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .uploads-card-sub {
+            font-size: 11.5px;
+            color: var(--text-faint);
+            margin-top: 1px;
+        }
+
+        .uploads-card-action {
+            margin-left: auto;
+            padding: 5px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            background: var(--white);
+            font-family: var(--font);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--t-base);
+        }
+
+        .uploads-card-action:hover {
+            background: var(--accent-light);
+            border-color: var(--accent-border);
+            color: var(--accent);
+        }
+
+        /* ── Uploads table ── */
+        .uploads-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .uploads-table thead th {
+            background: #f8f9fb;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--text-faint);
+            padding: 8px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .uploads-table tbody tr {
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background var(--t-fast);
+        }
+
+        .uploads-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .uploads-table tbody tr:hover {
+            background: #f7f8ff;
+        }
+
+        .uploads-table tbody td {
+            padding: 10px 18px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        .file-row-name {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .file-row-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--r-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .file-row-icon.xlsx,
+        .file-row-icon.xls {
+            background: #ecfdf5;
+        }
+
+        .file-row-icon.csv {
+            background: #eff6ff;
+        }
+
+        .file-row-text {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 300px;
+        }
+
+        .file-ext-badge {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 5px;
+            border-radius: var(--r-xs);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .file-ext-badge.xlsx,
+        .file-ext-badge.xls {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .file-ext-badge.csv {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .cat-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-full);
+            padding: 2px 9px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .date-cell {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            color: var(--text-faint);
+        }
+
+        .empty-uploads {
+            padding: 44px 24px;
+            text-align: center;
+            color: var(--text-faint);
+        }
+
+        .empty-uploads-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+            opacity: .35;
+        }
+
+        .empty-uploads-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        .empty-uploads-sub {
+            font-size: 12px;
+            color: var(--text-faint);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a class="brand" href="dashboard.html">
+            <div class="brand-icon">📊</div>
+            Ease Data
+        </a>
+        <div class="header-spacer"></div>
+        <div class="header-user">
+            <button id="themeToggle" class="btn-ghost" onclick="ThemeManager.toggle()" style="padding: 6px 10px; font-size: 16px;">🌙</button>
+            <span id="headerUserName"><span class="user-avatar">?</span> User</span>
+            <span id="headerRoleBadge"></span>
+            <button class="btn-ghost" onclick="handleLogout()">Sign out</button>
+        </div>
+    </header>
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-label">Navigation</div>
+            <div class="nav-item active" onclick="window.location.href='dashboard.html'">
+                <span class="nav-icon">📈</span> My Stats
+            </div>
+            <div class="nav-item" onclick="window.location.href='index.html'">
+                <span class="nav-icon">📁</span> My Files
+            </div>
+            <div class="nav-item" onclick="window.location.href='user-relations.html'">
+                <span class="nav-icon">🌐</span> Global Relations
+            </div>
+
+            <div id="adminSections" style="display:none;">
+                <div class="sidebar-label">Administration</div>
+                <div class="nav-item" onclick="window.location.href='admin.html'">
+                    <span class="nav-icon">📊</span> Admin Panel
+                </div>
+                <div class="nav-item" onclick="window.location.href='compare.html'">
+                    <span class="nav-icon">🔗</span> Relation Contrast
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main animate-fade">
+
+            <!-- Greeting -->
+            <div class="dash-greeting">
+                <div class="dash-greeting-eyebrow">Overview</div>
+                <div class="dash-greeting-title" id="greetingTitle">Good morning 👋</div>
+                <div class="dash-greeting-sub">Here's what's happening with your data today.</div>
+            </div>
+
+            <!-- KPI CARDS -->
+            <div class="kpi-grid animate-slide-up">
+
+                <div class="kpi-card blue">
+                    <div class="kpi-blob"></div>
+                    <div class="kpi-icon-wrap">📁</div>
+                    <div class="kpi-label">Total Files</div>
+                    <div class="kpi-value" id="u-total-files">—</div>
+                    <div class="kpi-sub">Uploaded by you</div>
+                </div>
+
+                <div class="kpi-card green">
+                    <div class="kpi-blob"></div>
+                    <div class="kpi-icon-wrap">📊</div>
+                    <div class="kpi-label">Total Rows</div>
+                    <div class="kpi-value" id="u-total-rows">—</div>
+                    <div class="kpi-sub">Across all files</div>
+                </div>
+
+                <div class="kpi-card purple">
+                    <div class="kpi-blob"></div>
+                    <div class="kpi-icon-wrap">📂</div>
+                    <div class="kpi-label">Categories</div>
+                    <div class="kpi-value" id="u-total-cats">—</div>
+                    <div class="kpi-sub">Organised folders</div>
+                </div>
+
+                <div class="kpi-card amber">
+                    <div class="kpi-blob"></div>
+                    <div class="kpi-icon-wrap">🌐</div>
+                    <div class="kpi-label">Relations</div>
+                    <div class="kpi-value" id="u-total-relations">—</div>
+                    <div class="kpi-sub">Cross-file matches</div>
+                </div>
+
+            </div>
+
+            <!-- QUICK ACTIONS -->
+            <div class="quick-row">
+                <button class="quick-btn primary" onclick="window.location.href='index.html'">
+                    <span class="quick-btn-icon">📁</span>
+                    Open My Files
+                </button>
+                <button class="quick-btn secondary" onclick="window.location.href='user-relations.html'">
+                    <span class="quick-btn-icon">🌐</span>
+                    View Global Relations
+                </button>
+            </div>
+
+            <!-- RECENT UPLOADS -->
+            <div class="uploads-card">
+                <div class="uploads-card-header">
+                    <div class="uploads-card-icon">🕐</div>
+                    <div>
+                        <div class="uploads-card-title">Recent Uploads</div>
+                        <div class="uploads-card-sub">Your latest files</div>
+                    </div>
+                    <button class="uploads-card-action" onclick="window.location.href='index.html'">
+                        View all →
+                    </button>
+                </div>
+
+                <div class="table-wrapper" style="max-height:340px;">
+                    <table class="uploads-table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Category</th>
+                                <th>Uploaded At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            <tr>
+                                <td colspan="3" style="text-align:center; padding:40px; color:var(--text-faint);">
+                                    <span class="spinner"></span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/theme-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/user-dashboard.js"></script>
+    <script>
+        /* ── Greeting by time of day ── */
+        (function () {
+            const h = new Date().getHours();
+            const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+            const icon = h < 12 ? '☀️' : h < 17 ? '👋' : '🌙';
+            const el = document.getElementById('greetingTitle');
+            if (el) el.textContent = `${greet} ${icon}`;
+        })();
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = String(text ?? "");
+            return div.innerHTML;
+        }
+
+        function handleLogout() {
+            if (typeof doLogout === "function") doLogout();
+            else { localStorage.clear(); window.location.href = "login.html"; }
+        }
+
+        /* ── Override historyBody rendering to use rich rows ── */
+        const _origRenderHistory = window.renderHistory;
+
+        function renderHistoryTable(files) {
+            const tbody = document.getElementById('historyBody');
+            if (!tbody) return;
+
+            if (!files || files.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="3" style="padding:0">
+                        <div class="empty-uploads">
+                            <div class="empty-uploads-icon">📭</div>
+                            <div class="empty-uploads-text">No files uploaded yet</div>
+                            <div class="empty-uploads-sub">Upload your first file from My Files</div>
+                        </div>
+                    </td></tr>`;
+                return;
+            }
+
+            function getFileType(name) {
+                const ext = (name || '').split('.').pop().toLowerCase();
+                if (ext === 'xlsx') return { ext: 'xlsx', icon: '📗' };
+                if (ext === 'xls') return { ext: 'xls', icon: '📗' };
+                if (ext === 'csv') return { ext: 'csv', icon: '📄' };
+                return { ext: ext, icon: '📁' };
+            }
+
+            tbody.innerHTML = files.map(f => {
+                const { ext, icon } = getFileType(f.filename || '');
+                const safeName = escapeHtml(f.filename || '—');
+                const safeCat = escapeHtml(f.category || 'All');
+                const safeDate = escapeHtml(f.uploaded || '—');
+
+                return `<tr>
+                    <td>
+                        <div class="file-row-name">
+                            <div class="file-row-icon ${ext}">${icon}</div>
+                            <span class="file-row-text">${safeName}</span>
+                            <span class="file-ext-badge ${ext}">${ext}</span>
+                        </div>
+                    </td>
+                    <td><span class="cat-chip">📂 ${safeCat}</span></td>
+                    <td class="date-cell">${safeDate}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        /* ── Auth + header setup ── */
+        const _origOnAuthReady = window.onAuthReady;
+        window.onAuthReady = function () {
+            const username = localStorage.getItem("username") || "User";
+            const role = localStorage.getItem("role") || "";
+
+            const safeInitials = escapeHtml(username.slice(0, 2).toUpperCase());
+            const safeName = escapeHtml(username);
+
+            /* Update greeting with name */
+            const greetEl = document.getElementById('greetingTitle');
+            if (greetEl) {
+                const h = new Date().getHours();
+                const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+                const icon = h < 12 ? '☀️' : h < 17 ? '👋' : '🌙';
+                greetEl.textContent = `${greet}, ${username} ${icon}`;
+            }
+
+            const headerEl = document.getElementById("headerUserName");
+            if (headerEl) headerEl.innerHTML = `<span class="user-avatar">${safeInitials}</span> ${safeName}`;
+
+            const badgeEl = document.getElementById("headerRoleBadge");
+            if (badgeEl) {
+                badgeEl.innerHTML = role === "admin"
+                    ? '<span class="admin-badge">ADMIN</span>'
+                    : '<span class="user-badge">BASIC</span>';
+            }
+
+            if (role === "admin") {
+                const adminSec = document.getElementById("adminSections");
+                if (adminSec) adminSec.style.display = "block";
+            }
+
+            /* Patch renderHistory after auth so it uses our rich rows */
+            if (typeof window.renderHistory === "function") {
+                const orig = window.renderHistory;
+                window.renderHistory = function (files) {
+                    renderHistoryTable(files);
+                };
+            }
+
+            if (typeof _origOnAuthReady === "function") _origOnAuthReady();
+        };
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Duplicate Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f2f7;
+            --surface: #ffffff;
+            --border: #e3e8f0;
+            --border-strong: #d0d7e3;
+            --text: #111827;
+            --text-mid: #4b5563;
+            --text-muted: #8b97a8;
+            --accent: #2563eb;
+            --accent-bg: #eff4ff;
+            --accent-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-hover: #b91c1c;
+            --success: #16a34a;
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04);
+            --shadow: 0 4px 12px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .05);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, .10), 0 2px 6px rgba(0, 0, 0, .06);
+            --font: 'DM Sans', system-ui, sans-serif;
+            --mono: 'DM Mono', monospace;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── PAGE SHELL ── */
+        .shell {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 20px;
+            gap: 16px;
+            overflow: hidden;
+        }
+
+        /* ── TOP BAR ── */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, .3);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+            letter-spacing: -.2px;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-mid);
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .back-btn:hover {
+            background: #e8eaf0;
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+
+        /* ── COLUMNS CARD ── */
+        .columns-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        .columns-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            font-family: var(--font);
+            font-size: 13px;
+            color: var(--text);
+            outline: none;
+            width: 220px;
+            transition: all .15s;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .columns-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .col-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-mid);
+            cursor: pointer;
+            transition: all .15s;
+            letter-spacing: .1px;
+        }
+
+        .col-btn:hover {
+            background: var(--accent-bg);
+            border-color: #bfcfff;
+            color: var(--accent);
+        }
+
+        .col-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, .3);
+        }
+
+        /* ── MAIN WORKSPACE ── */
+        .workspace {
+            flex: 1;
+            display: flex;
+            gap: 16px;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* ── LEFT PANEL ── */
+        .left-panel {
+            width: 300px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            background: #fafbfc;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -.1px;
+        }
+
+        .count-badge {
+            background: var(--accent-bg);
+            color: var(--accent);
+            border: 1px solid #bfcfff;
+            padding: 2px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: var(--mono);
+        }
+
+        .left-search {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .left-search-input {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            font-family: var(--font);
+            font-size: 12px;
+            color: var(--text);
+            outline: none;
+            transition: all .15s;
+        }
+
+        .left-search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .left-search-input:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+        }
+
+        .left-scroll {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .left-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .left-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .left-scroll::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+
+        .dupe-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 16px;
+            border-bottom: 1px solid #f5f7fa;
+            cursor: pointer;
+            transition: all .12s;
+            gap: 8px;
+        }
+
+        .dupe-item:last-child {
+            border-bottom: none;
+        }
+
+        .dupe-item:hover {
+            background: var(--accent-bg);
+        }
+
+        .dupe-item.selected {
+            background: var(--accent-bg);
+            border-left: 3px solid var(--accent);
+        }
+
+        .val-text {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: var(--mono);
+        }
+
+        .dupe-badge {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: var(--mono);
+            flex-shrink: 0;
+        }
+
+        .placeholder-msg {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
+            height: 100%;
+        }
+
+        .placeholder-msg .icon {
+            font-size: 28px;
+        }
+
+        /* ── RIGHT PANEL ── */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .right-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            background: #fafbfc;
+            gap: 16px;
+        }
+
+        .right-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .right-title strong {
+            color: var(--accent);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .selected-count {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--danger);
+            font-family: var(--mono);
+        }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .15s;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-select {
+            background: var(--accent-bg);
+            color: var(--accent);
+            border: 1px solid #bfcfff;
+        }
+
+        .btn-select:hover:not(:disabled) {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, .25);
+        }
+
+        .btn-delete:hover:not(:disabled) {
+            background: var(--danger-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, .35);
+        }
+
+        /* ── TABLE AREA ── */
+        .table-scroll {
+            flex: 1;
+            overflow: auto;
+        }
+
+        .table-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+
+        .dupe-table {
+            border-collapse: collapse;
+            width: max-content;
+            min-width: 100%;
+            font-size: 13px;
+        }
+
+        .dupe-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .dupe-table th {
+            background: #f8fafc;
+            padding: 11px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .dupe-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f5f7fa;
+            color: var(--text);
+            white-space: nowrap;
+            font-family: var(--mono);
+            font-size: 12px;
+        }
+
+        .dupe-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .dupe-table tbody tr.row-selected {
+            background: var(--accent-bg);
+        }
+
+        .dupe-table tbody tr.row-selected td {
+            color: var(--text);
+        }
+
+        .cb-col {
+            width: 40px;
+            text-align: center;
+        }
+
+        .dupe-table input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* ── TABLE EMPTY STATE ── */
+        .right-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            height: 100%;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .right-empty .icon {
+            font-size: 36px;
+            opacity: .7;
+        }
+
+        .right-empty p {
+            font-weight: 500;
+        }
+
+        .right-empty small {
+            font-size: 12px;
+            opacity: .7;
+        }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(8px);
+            background: #1e293b;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s, transform .25s;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #toast.error {
+            background: var(--danger);
+        }
+
+        #toast.success {
+            background: var(--success);
+        }
+
+        /* ── SPINNER ── */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #e2e8f0;
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        /* ── GLOBAL SEARCH IN RIGHT HEADER ── */
+        .global-search {
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            font-family: var(--font);
+            font-size: 13px;
+            color: var(--text);
+            outline: none;
+            width: 200px;
+            transition: all .15s;
+        }
+
+        .global-search::placeholder {
+            color: var(--text-muted);
+        }
+
+        .global-search:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="shell">
+
+        <!-- ── TOP BAR ── -->
+        <div class="topbar">
+            <div class="topbar-brand">
+                <div class="brand-icon">🔍</div>
+                <div class="brand-text">
+                    <span class="brand-title">Duplicate Manager</span>
+                    <span class="brand-sub">Find and remove duplicate records</span>
+                </div>
+            </div>
+            <button class="back-btn" onclick="goBack()">
+                ← Back to Viewer
+            </button>
+        </div>
+
+        <!-- ── COLUMNS CARD ── -->
+        <div class="columns-card">
+            <div class="columns-card-header">
+                <span class="card-label">Select Column to Scan</span>
+                <input class="search-input" id="globalSearch" placeholder="🔎 Search inside duplicates…">
+            </div>
+            <div class="columns-pills" id="columns">
+                <span style="color:var(--text-muted);font-size:13px"><span class="spinner"></span>Loading
+                    columns…</span>
+            </div>
+        </div>
+
+        <!-- ── WORKSPACE ── -->
+        <div class="workspace">
+
+            <!-- LEFT PANEL -->
+            <div class="left-panel">
+                <div class="panel-header">
+                    <span class="panel-title">Duplicate Groups</span>
+                    <span class="count-badge" id="groupCountBadge">—</span>
+                </div>
+                <div class="left-search">
+                    <input class="left-search-input" id="groupSearch" placeholder="Filter groups…"
+                        oninput="filterGroups(this.value)">
+                </div>
+                <div class="left-scroll" id="dupeValues">
+                    <div class="placeholder-msg">
+                        <span class="icon">📋</span>
+                        <p>Select a column above</p>
+                        <small>Groups will appear here</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="right-panel">
+                <div class="right-header">
+                    <div class="right-title" id="rightTitle">Select a duplicate group →</div>
+                    <div class="toolbar">
+                        <span class="selected-count" id="selectedCount"></span>
+                        <button class="btn btn-select" id="btnSelectAll" onclick="toggleSelectAll()"
+                            style="display:none">
+                            ☑ Select All
+                        </button>
+                        <button class="btn btn-delete" id="btnDelete" onclick="deleteRows()" disabled>
+                            🗑 Delete Selected
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-scroll" id="tableArea">
+                    <div class="right-empty">
+                        <span class="icon">👈</span>
+                        <p>Pick a value from the left panel</p>
+                        <small>Row details will appear here</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        const API = window.APP_CONFIG.BACKEND_URL;
+        const fileId = new URLSearchParams(location.search).get("id");
+
+        let selectedColumn = null;
+        let dupemap = {};
+        let activeKey = null;
+        let activeColBtn = null;
+        let activeGroupItem = null;
+        let allSelected = false;
+
+        function goBack() {
+            window.location.href = "viewer.html?id=" + fileId;
+        }
+
+        /* ── TOAST ── */
+        let toastTimer;
+        function toast(msg, type = "") {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.className = "show " + type;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.className = "", 3200);
+        }
+
+        /* ── ESC HTML ── */
+        function esc(s) {
+            return String(s ?? "")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        /* ── GROUP FILTER ── */
+        function filterGroups(q) {
+            q = q.trim().toLowerCase();
+            document.querySelectorAll(".dupe-item").forEach(el => {
+                const text = el.querySelector(".val-text")?.textContent.toLowerCase() ?? "";
+                el.style.display = (!q || text.includes(q)) ? "" : "none";
+            });
+        }
+
+        /* ── LOAD COLUMNS ── */
+        async function loadColumns() {
+            let r;
+            try {
+                r = await fetch(`${API}/file-columns/${fileId}`, {
+                    headers: authHeaders()
+                });
+            } catch {
+                document.getElementById("columns").innerHTML =
+                    `<span style="color:var(--danger);font-size:13px">⚠ Cannot reach server </span>`;
+                return;
+            }
+
+            if (r.status === 401) {
+                authClear();
+                window.location.href = "login.html";
+                return;
+            }
+            const cols = await r.json();
+            if (!Array.isArray(cols)) { toast("Error loading columns", "error"); return; }
+
+            const wrap = document.getElementById("columns");
+            wrap.innerHTML = "";
+            cols.forEach(col => {
+                const btn = document.createElement("div");
+                btn.className = "col-btn";
+                btn.textContent = col;
+                btn.addEventListener("click", () => {
+                    if (activeColBtn) activeColBtn.classList.remove("active");
+                    btn.classList.add("active");
+                    activeColBtn = btn;
+                    loadDupes(col);
+                });
+                wrap.appendChild(btn);
+            });
+        }
+
+        /* ── LOAD DUPLICATE GROUPS ── */
+        async function loadDupes(column) {
+
+            selectedColumn = column;
+            activeKey = null;
+            dupemap = {};
+
+            const leftScroll = document.getElementById("dupeValues");
+            leftScroll.innerHTML =
+                `<div class="placeholder-msg"><span class="spinner"></span>Scanning for duplicates…</div>`;
+            document.getElementById("groupCountBadge").textContent = "…";
+            resetRight();
+
+            let r;
+            try {
+                r = await fetch(
+                    `${API}/duplicate-groups/${fileId}?column=${encodeURIComponent(column)}`,
+                    { headers: authHeaders() }
+                );
+            } catch {
+                toast("Cannot reach server", "error");
+                leftScroll.innerHTML =
+                    `<div class="placeholder-msg"><span class="icon">⚠</span>
+        <p>Server unreachable</p>
+    </div>`;
+                return;
+            }
+
+            if (r.status === 401) {
+                authClear();
+                window.location.href = "login.html";
+                return;
+            }
+
+            const data = await r.json();
+
+            if (data.error) {
+                toast(data.error, "error");
+                leftScroll.innerHTML =
+                    `<div class="placeholder-msg"><span class="icon">❌</span>
+        <p>${esc(data.error)}</p>
+    </div>`;
+                return;
+            }
+
+            const groups = data.groups || [];
+            document.getElementById("groupCountBadge").textContent = groups.length;
+
+            if (groups.length === 0) {
+                leftScroll.innerHTML =
+                    `<div class="placeholder-msg">
+        <span class="icon">✅</span>
+        <p>No duplicates found</p>
+        <small>Column: <strong>${esc(column)}</strong></small>
+    </div>`;
+                return;
+            }
+
+            leftScroll.innerHTML = "";
+            activeGroupItem = null;
+
+            groups.forEach(group => {
+                const key = encodeURIComponent(group.value);
+                dupemap[key] = group.rows;
+
+                const item = document.createElement("div");
+                item.className = "dupe-item";
+                item.innerHTML =
+                    `<span class="val-text" title="${esc(group.value)}">${esc(group.value)}</span>
+    <span class="dupe-badge">${group.rows.length}</span>`;
+
+                item.addEventListener("click", () => {
+                    if (activeGroupItem) activeGroupItem.classList.remove("selected");
+                    item.classList.add("selected");
+                    activeGroupItem = item;
+                    showRows(key);
+                });
+
+                leftScroll.appendChild(item);
+            });
+        }
+
+        /* ── SHOW ROWS TABLE ── */
+        function showRows(key) {
+            activeKey = key;
+            allSelected = false;
+
+            const rawRows = dupemap[key] || [];
+            const tableArea = document.getElementById("tableArea");
+
+            if (rawRows.length === 0) {
+                tableArea.innerHTML = `<div class="right-empty"><span class="icon">🤷</span>
+        <p>No rows found</p>
+    </div>`;
+                return;
+            }
+
+            const META = new Set(["id", "row_number"]);
+            const rows = rawRows.map(r => {
+                let rd = r.row_data ?? r.data ?? null;
+                if (typeof rd === "string") { try { rd = JSON.parse(rd); } catch { rd = null; } }
+                if (!rd || typeof rd !== "object" || Array.isArray(rd)) {
+                    const extraKeys = Object.keys(r).filter(k => !META.has(k) && k !== "row_data");
+                    rd = extraKeys.length > 0 ? Object.fromEntries(extraKeys.map(k => [k, r[k]])) : null;
+                }
+                if (!rd || typeof rd !== "object" || Array.isArray(rd)) rd = null;
+                return rd ? { id: r.id ?? r.row_id, row_number: r.row_number ?? null, row_data: rd } : null;
+            }).filter(Boolean);
+
+            if (rows.length === 0) {
+                tableArea.innerHTML = `<div class="right-empty"><span class="icon">❌</span>
+        <p>Cannot read row data.</p><small>Check DevTools console for details.</small>
+    </div>`;
+                return;
+            }
+
+            const decodedVal = decodeURIComponent(key);
+            const colKeys = Object.keys(rows[0].row_data);
+
+            document.getElementById("rightTitle").innerHTML =
+                `Duplicates for <strong>${esc(decodedVal)}</strong> <span style="color:var(--text-muted);font-weight:500"> —
+        ${rows.length} rows</span>`;
+            document.getElementById("btnSelectAll").style.display = "";
+            document.getElementById("btnSelectAll").textContent = "☑ Select All";
+            document.getElementById("btnDelete").disabled = true;
+            document.getElementById("selectedCount").textContent = "";
+
+            tableArea.innerHTML = "";
+
+            let html = `<table class="dupe-table">
+        <thead>
+            <tr>
+                <th class="cb-col"><input type="checkbox" id="checkAll" onchange="handleCheckAll(this)"></th>
+                <th>#</th>`;
+            colKeys.forEach(k => { html += `<th>${esc(k)}</th>`; });
+            html += `<th>ROW_ID</th>
+            </tr>
+        </thead>
+        <tbody>`;
+
+            rows.forEach((r, idx) => {
+                html += `<tr data-id="${r.id}">
+                <td class="cb-col"><input type="checkbox" class="rowCheck" value="${r.id}" onchange="handleRowCheck()">
+                </td>
+                <td>${r.row_number ?? idx + 1}</td>`;
+                colKeys.forEach(k => {
+                    let val = r.row_data[k] ?? "";
+                    if (typeof val === "object" && val !== null) val = JSON.stringify(val);
+                    html += `<td>${esc(String(val))}</td>`;
+                });
+                html += `<td style="color:var(--text-muted)">${r.id}</td>
+            </tr>`;
+            });
+
+            html += `</tbody>
+    </table>`;
+            tableArea.innerHTML = html;
+        }
+
+        /* ── CHECKBOX LOGIC ── */
+        function handleCheckAll(master) {
+            document.querySelectorAll(".rowCheck").forEach(cb => {
+                cb.checked = master.checked;
+                cb.closest("tr").classList.toggle("row-selected", master.checked);
+            });
+            updateDeleteBtn();
+        }
+
+        function handleRowCheck() {
+            const all = document.querySelectorAll(".rowCheck");
+            const checked = document.querySelectorAll(".rowCheck:checked");
+            const master = document.getElementById("checkAll");
+            if (master) {
+                master.indeterminate = checked.length > 0 && checked.length < all.length;
+                master.checked = checked.length === all.length;
+            } document.querySelectorAll(".rowCheck").forEach(cb => {
+                cb.closest("tr").classList.toggle("row-selected", cb.checked);
+            });
+            updateDeleteBtn();
+        }
+
+        function toggleSelectAll() {
+            allSelected = !allSelected;
+            document.querySelectorAll(".rowCheck").forEach(cb => {
+                cb.checked = allSelected;
+                cb.closest("tr").classList.toggle("row-selected", allSelected);
+            });
+            const master = document.getElementById("checkAll");
+            if (master) { master.checked = allSelected; master.indeterminate = false; }
+            document.getElementById("btnSelectAll").textContent = allSelected ? "☐ Deselect All" : "☑ Select All";
+            updateDeleteBtn();
+        }
+
+        function updateDeleteBtn() {
+            const n = document.querySelectorAll(".rowCheck:checked").length;
+            document.getElementById("btnDelete").disabled = (n === 0);
+            document.getElementById("selectedCount").textContent = n > 0 ? `${n} selected` : "";
+        }
+
+        /* ── DELETE ROWS ── */
+        async function deleteRows() {
+            const ids = [...document.querySelectorAll(".rowCheck:checked")].map(x => parseInt(x.value));
+            if (ids.length === 0) { toast("Select rows first", "error"); return; }
+            if (!confirm(`Permanently delete ${ids.length} row(s)?`)) return;
+
+            const token = authHeaders();
+            if (!token) return;
+
+            let r;
+            try {
+                r = await fetch(`${API}/delete-selected-rows/${fileId}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...authHeaders()
+                    },
+                    body: JSON.stringify({ row_ids: ids })
+                });
+            } catch {
+                toast("Cannot reach server", "error"); return;
+            }
+
+            const result = await r.json();
+            if (result.error) { toast("Error: " + result.error, "error"); return; }
+
+            toast(`✅ Deleted ${result.deleted} row(s)`, "success");
+            await loadDupes(selectedColumn);
+        }
+
+        /* ── RESET RIGHT PANEL ── */
+        function resetRight() {
+            const tableArea = document.getElementById("tableArea");
+            if (tableArea) tableArea.innerHTML =
+                `<div class="right-empty"><span class="icon">👈</span>
+            <p>Pick a value from the left panel</p><small>Row details will appear here</small>
+        </div>`;
+
+            const title = document.getElementById("rightTitle");
+            if (title) title.textContent = "Select a duplicate group →";
+
+            const selectAll = document.getElementById("btnSelectAll");
+            if (selectAll) selectAll.style.display = "none";
+
+            const del = document.getElementById("btnDelete");
+            if (del) del.disabled = true;
+
+            const count = document.getElementById("selectedCount");
+            if (count) count.textContent = "";
+        }
+
+        /* ── INIT ── */
+        loadColumns();
+    </script>
+</body>
+
+</html>

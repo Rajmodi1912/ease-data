@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Ease Data — My Files</title>
+    <link rel="stylesheet" href="css/ease-design-system.css">
+    <style>
+        body {
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .layout {
+            height: calc(100vh - 56px);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .main {
+            overflow-y: auto;
+            padding: 22px 26px;
+        }
+
+        /* Table fixed height scroll */
+        .table-wrapper {
+            max-height: calc(100vh - 340px);
+            min-height: 200px;
+            overflow: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a class="brand" href="#">
+            <div class="brand-icon">📊</div>
+            Ease Data
+        </a>
+        <div class="header-spacer"></div>
+        <div class="header-user">
+            <button id="themeToggle" class="btn-ghost" onclick="ThemeManager.toggle()" style="padding: 6px 10px; font-size: 16px;">🌙</button>
+            <span id="userName"></span>
+            <button class="btn-ghost" onclick="doLogout()">Sign out</button>
+        </div>
+    </header>
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-label">Navigation</div>
+            <div class="nav-item" onclick="window.location.href='dashboard.html'">
+                <span class="nav-icon">📈</span> My Stats
+            </div>
+            <div class="nav-item active" onclick="window.location.href='index.html'">
+                <span class="nav-icon">📁</span> My Files
+            </div>
+
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-label">Categories</div>
+
+            <div class="add-category-box">
+                <input type="text" id="newCategoryInput" placeholder="New category…">
+                <button onclick="createCategory()" title="Add category">+</button>
+            </div>
+
+            <div id="categoryList">
+                <!-- Populated by main.js -->
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main animate-fade">
+
+            <!-- Context bar: shows active category -->
+            <div class="context-bar" id="contextBar">
+                <span>📂</span>
+                <span id="uploadTitle">Uploading to: All Files</span>
+            </div>
+
+            <!-- UPLOAD BOX -->
+            <div class="upload-box" id="uploadBox"
+                ondragover="event.preventDefault(); this.classList.add('drag-active')"
+                ondragleave="this.classList.remove('drag-active')" ondrop="this.classList.remove('drag-active')"
+                onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon-wrap">📤</div>
+                <h3>Drag &amp; drop Excel or CSV files here</h3>
+                <p>or click anywhere to browse from your computer</p>
+                <div class="upload-formats">
+                    <span class="format-badge format-xlsx">XLSX</span>
+                    <span class="format-badge format-csv">CSV</span>
+                    <span class="format-badge format-xls">XLS</span>
+                </div>
+                <input type="file" id="fileInput" multiple hidden accept=".xlsx,.csv,.xls">
+            </div>
+
+            <!-- DATA CARD -->
+            <div class="data-card animate-slide-up">
+
+                <!-- Toolbar: search + date filter -->
+                <div class="card-toolbar">
+                    <div class="toolbar-search-wrap">
+                        <span class="toolbar-search-icon">🔍</span>
+                        <input type="text" id="searchInput" class="toolbar-search" placeholder="Search files…">
+                    </div>
+
+                    <div class="toolbar-divider"></div>
+
+                    <span class="filter-label">From</span>
+                    <input type="date" id="fromDate">
+
+                    <span class="filter-label">To</span>
+                    <input type="date" id="toDate">
+
+                    <button class="view-btn" onclick="applyDateFilter()">Filter</button>
+                    <button class="delete-btn" onclick="clearDateFilter()">Clear</button>
+                </div>
+
+                <!-- File Table -->
+                <div class="table-wrapper">
+                    <table id="filesTable">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Category</th>
+                                <th>Uploaded</th>
+                                <th>View</th>
+                                <th>Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody id="filesBody">
+                            <tr>
+                                <td colspan="5" class="loading-cell">
+                                    <span class="spinner"></span> Loading files…
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div><!-- /data-card -->
+
+        </main>
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="deleteConfirmModal">
+        <div class="modal" style="width: 400px; padding: 24px;">
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px;">
+                <div
+                    style="width: 48px; height: 48px; border-radius: 50%; background: var(--red-light); color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                    🗑
+                </div>
+                <div>
+                    <h3 style="margin: 0 0 8px 0; font-size: 18px; color: var(--text);">Confirm Deletion</h3>
+                    <p id="deleteConfirmMessage"
+                        style="margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.5;">
+                        Are you sure you want to delete this file?
+                    </p>
+                </div>
+                <div style="display: flex; gap: 12px; width: 100%; margin-top: 8px;">
+                    <button class="btn-ghost" style="flex: 1; padding: 10px;"
+                        onclick="closeModal('deleteConfirmModal')">Cancel</button>
+                    <button class="btn-primary" id="deleteConfirmBtn"
+                        style="flex: 1; padding: 10px; background: var(--red); border-color: var(--red);">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/theme-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/upload.js"></script>
+    <script src="js/search.js"></script>
+
+    <script>
+        /* Patch renderFilesTable to inject styled file name cells */
+        const _origRender = window.renderFilesTable;
+        window.renderFilesTable = function (files) {
+            const tbody = document.getElementById('filesBody');
+            if (!tbody) return;
+            if (!files || files.length === 0) {
+                tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" style="padding:0">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <h4>No files found</h4>
+                            <p>Upload your first file using the drop zone above</p>
+                        </div>
+                    </td>
+                </tr>`;
+                return;
+            }
+
+            function getIcon(name) {
+                const ext = (name.split('.').pop() || '').toLowerCase();
+                if (ext === 'xlsx' || ext === 'xls') return { icon: '📗', badge: `<span class="ext-badge ext-xlsx">${ext}</span>` };
+                if (ext === 'csv') return { icon: '📄', badge: `<span class="ext-badge ext-csv">csv</span>` };
+                return { icon: '📁', badge: '' };
+            }
+
+            tbody.innerHTML = files.map(file => {
+                const { icon, badge } = getIcon(file.filename || '');
+                const safeId = escapeAttr(String(file.id));
+                const safeCat = escapeAttr(file.category || '');
+                const safeName = escapeHtml(file.filename || '');
+                const safeCatD = escapeHtml(file.category || '—');
+                const safeDate = escapeHtml(file.uploaded || '—');
+                return `
+            <tr draggable="true"
+                ondragstart="onFileDragStart(event,'${safeId}','${safeCat}')">
+                <td>
+                    <div class="fname-cell">
+                        <div class="file-type-icon">${icon}</div>
+                        <span class="file-name-text">${safeName}</span>
+                        ${badge}
+                    </div>
+                </td>
+                <td>${safeCatD}</td>
+                <td class="date-text">${safeDate}</td>
+                <td>
+                    <button class="view-btn" onclick="viewFile('${safeId}')">
+                        👁 View
+                    </button>
+                </td>
+                <td>
+                    <button class="delete-btn" onclick="deleteFile('${safeId}', this)">
+                        🗑 Delete
+                    </button>
+                </td>
+            </tr>`;
+            }).join('');
+        };
+    </script>
+
+</body>
+
+</html>

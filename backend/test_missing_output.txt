@@ -1,0 +1,10 @@
+Could not find the exact 219/210 row files recently uploaded: [(167, 'Rental_File.xlsx', 605), (166, 'go_3.xlsx', 430), (165, 'HDFC-25760.xlsx', 25759), (164, 'HDFC-25760.xlsx', 25759), (163, 'CFO - 1158_cleaned_20260323_111430.csv', 1097), (162, 'CFO - 1158_cleaned_20260323_111254.csv', 1097), (161, 'CFO - 1158_cleaned_20260323_111238.csv', 1097), (160, 'indian_banks.xls', 2046), (159, 'BARCLAYS_6.4L.xlsx', 8780), (153, 'Canara_Bank-7224.xlsx', 7223), (151, 'Dutch_Bank_CC_15832_Jul-2008.xls', 15832), (150, 'test.csv', 1), (140, 'IOB-6926.xlsx', 2982), (139, 'Chhatral GIDC Industries Association 200.xls', 1558), (138, 'Agro Data 321.xlsx', 644), (137, 'Bharuch District Management Association 90.xlsx', 92), (136, 'Safety Equipment Dealer In Surat 30.xlsx', 15), (135, 'Bharuch District Management Association 90.xlsx', 93), (134, 'Ankleshwar Industries Association 2579.xls', 2581), (133, 'Ankleshwar Industries Old  Association Email 1376.xls', 1376)]
+Testing files: 167 and 166
+F1 cols: phone=None, email=None
+F2 cols: phone=None, email=None
+F1 indexed: phones=0, emails=0
+F2 indexed: phones=0, emails=0
+Phones missing in 2 (file1_only): 0
+Phones missing in 1 (file2_only): 0
+Emails missing in 2 (file1_only): 0
+Emails missing in 1 (file2_only): 0
